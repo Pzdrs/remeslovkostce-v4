@@ -16,24 +16,20 @@ spec:
       containers:
         - name: web
           image: registry.gitlab.pycrs.cz/remeslovkostce/remeslovkostce-v4/web
-          # resources:
-          #   limits:
-          #     cpu: 500m
-          #     memory: 20Mi
-          #   requests:
-          #     cpu: 250m
-          #     memory: 10Mi
+          resources:
+            limits:
+              memory: 20Mi
+            requests:
+              memory: 20Mi
           ports:
             - containerPort: 80
         - name: server
           image: registry.gitlab.pycrs.cz/remeslovkostce/remeslovkostce-v4/strapi
-          # resources:
-          #   limits:
-          #     cpu: 500m
-          #     memory: 512Mi
-          #   requests:
-          #     cpu: 250m
-          #     memory: 256Mi
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              memory: 512Mi
           env:
             - name: DATABASE_CLIENT
               value: "postgres"
