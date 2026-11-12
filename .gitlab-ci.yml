@@ -1,0 +1,49 @@
+
+stages:
+  - build
+
+variables:
+  DOCKER_BUILD_PLATFORMS: "linux/amd64"
+  BUILDKITD_FLAGS: "--oci-worker-no-process-sandbox"
+
+.build-image:
+  stage: build
+  image:
+    name: moby/buildkit:rootless
+    entrypoint: [""]
+  before_script:
+    - mkdir -p ~/.docker
+    - |
+      cat > ~/.docker/config.json <<EOF
+      {
+        "auths": {
+          "${CI_REGISTRY}": {
+            "username": "${CI_REGISTRY_USER}",
+            "password": "${CI_REGISTRY_PASSWORD}"
+          }
+        }
+      }
+      EOF
+  script:
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context=${BUILD_CONTEXT} \
+        --local dockerfile=${BUILD_CONTEXT} \
+        --opt platform=${DOCKER_BUILD_PLATFORMS} \
+        --output type=image,name=${IMAGE_NAME}:${CI_COMMIT_REF_SLUG},push=true \
+        --output type=image,name=${IMAGE_NAME}:${CI_COMMIT_SHA},push=true \
+        --export-cache type=registry,ref=${IMAGE_NAME}:buildcache,mode=max \
+        --import-cache type=registry,ref=${IMAGE_NAME}:buildcache
+
+build-strapi:
+  extends: .build-image
+  variables:
+    BUILD_CONTEXT: strapi
+    IMAGE_NAME: registry.gitlab.pycrs.cz/remeslovkostce/remeslovkostce-v4/strapi
+
+build-web:
+  extends: .build-image
+  variables:
+    BUILD_CONTEXT: web
+    IMAGE_NAME: registry.gitlab.pycrs.cz/remeslovkostce/remeslovkostce-v4/web
